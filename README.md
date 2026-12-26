@@ -9,9 +9,9 @@ specific impulse (Isp), in Python.
 | `01_calculator` | Ideal nozzle calculator using isentropic flow relations |
 | `02_sweep` | 5,120 RocketCEA cases across four propellant pairs |
 | `03_trade_study` | Compares propellants by Isp and density impulse |
-| `05_surrogate` | Predicts CEA vacuum Isp with ML models |
+| `04_surrogate` | Predicts CEA vacuum Isp with ML models |
 
-A nozzle design and CFD study (project 4) is planned.
+A nozzle design and CFD study (project 5) is planned.
 
 ## Key results
 - The calculator matches a Sutton & Biblarz worked example, and differs
