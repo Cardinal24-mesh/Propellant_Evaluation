@@ -1,41 +1,43 @@
-# Rocket Performance Analysis
+# Surrogate Model for Vacuum Isp
 
-From ideal nozzle equations to a machine learning surrogate for vacuum
-specific impulse (Isp), in Python.
+Can a simple model stand in for RocketCEA, including at chamber pressures
+it has not seen?
 
-## Projects
-| Folder | What it does |
+**Inputs:** propellant pair, mixture ratio, chamber pressure, expansion ratio
+**Target:** CEA vacuum Isp (s)
+
+## Method
+One model per propellant pair, using log pressure and log expansion ratio.
+- Polynomial regression (degree 4)
+- Neural network (two layers of 64 units)
+- XGBoost (800 trees, depth 5)
+
+Three tests: a random 80/20 split, all 70 bar cases held out
+(interpolation), and all 300 bar cases held out (extrapolation).
+
+## Results: mean / maximum error (s)
+| Model | Random | 70 bar held out | 300 bar held out |
+|---|---|---|---|
+| Polynomial | 0.16 / 2.10 | 0.14 / 0.87 | 0.16 / 1.22 |
+| Neural net | 0.17 / 1.78 | 0.19 / 0.92 | 0.28 / 2.65 |
+| XGBoost | 0.18 / 2.25 | 1.09 / 2.54 | 0.51 / 1.36 |
+
+XGBoost looks competitive on the random split but degrades on held-out
+pressures. The polynomial is the best overall choice here.
+
+## Speed
+| Model | Times faster than RocketCEA |
 |---|---|
-| `01_calculator` | Ideal nozzle calculator using isentropic flow relations |
-| `02_sweep` | 5,120 RocketCEA cases across four propellant pairs |
-| `03_trade_study` | Compares propellants by Isp and density impulse |
-| `05_surrogate` | Predicts CEA vacuum Isp with ML models |
+| Polynomial | ~100 |
+| Neural net | ~30 |
+| XGBoost | ~25 |
 
-A nozzle design and CFD study (project 4) is planned.
+Measured in Colab on 500 LOX/RP-1 cases at 70 bar, expansion ratio 40. The
+models predicted in one batch, while CEA ran case by case and also returned
+c* and chamber temperature.
 
-## Key results
-- The calculator matches a Sutton & Biblarz worked example, and differs
-  from CEA by 1.3% on average (6.05% at most) across the sweep.
-- At 70 bar and expansion ratio 40, LOX/H2 has the highest peak Isp but the
-  lowest density impulse. LOX/RP-1 has the highest density impulse.
-
-| Pair | Peak Isp (s) | Peak density impulse (s·kg/L) |
-|---|---|---|
-| LOX/H2 | 455.1 | 184.5* |
-| LOX/CH4 | 368.5 | 308.3 |
-| LOX/RP-1 | 358.2 | 369.2 |
-| LOX/Ethanol | 346.1 | 342.7 |
-
-\*Highest within the sampled mixture ratios (3 to 8).
-
-- A polynomial surrogate reproduced CEA's Isp with about 0.15 s mean error.
-
-![Isp and density impulse](project3_model/results/fig_isp_vs_density_impulse.png)
-
-## Run it
-Open the notebooks in Google Colab, in numerical order. Projects 3 and 5 use
-`propellant_sweep.csv` from project 2.
-
-## Scope
-All values are ideal theoretical performance, not real engine performance.
-Built with AI assistance (Claude).
+## Limitations
+- Learns ideal CEA output, so it cannot predict real engine losses.
+- Valid only for these four pairs and the sampled ranges.
+- Extrapolation was tested at one pressure only.
+- One random seed, with little hyperparameter tuning.
