@@ -25,6 +25,8 @@ Three tests: a random 80/20 split, all 70 bar cases held out
 XGBoost looks competitive on the random split but degrades on held-out
 pressures. The polynomial is the best overall choice here.
 
+![Error vs Mixture Ratio](error_vs_mr.png)
+
 ## Speed
 | Model | Times faster than RocketCEA |
 |---|---|
