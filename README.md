@@ -33,7 +33,7 @@ A nozzle design and CFD study (project 5) is planned.
 ![Isp and density impulse](project3_study/results/fig_isp_vs_density_impulse.png)
 
 ## Run it
-Open the notebooks in Google Colab, in numerical order. Projects 3 and 5 use
+Open the notebooks in Google Colab, in numerical order. Projects 3 and 4 use
 `propellant_sweep.csv` from project 2.
 
 ## Scope
